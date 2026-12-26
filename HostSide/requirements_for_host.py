@@ -5,7 +5,7 @@ import json
 import requests
 
 with open("data.json") as file:
-    data = eval(file.read())
+    data = json.load(file)
     token =  data["token"]
     
 

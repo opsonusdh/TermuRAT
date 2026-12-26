@@ -5,7 +5,7 @@ import requests
 import json
 
 with open("data.json") as file:
-    data = eval(file.read())
+    data = json.load(file)
     token =  data["token"]
 
 if not data["token"] or not data["to_target_gist_id"] or not data["to_host_gist_id"]:

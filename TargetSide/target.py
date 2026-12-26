@@ -36,19 +36,25 @@ if not os.path.exists("last_connection_time"):
     with open("last_connection_time", "w") as file:
         file.write(time.strftime("%d-%m-%Y_%H:%M:%S"))
 
-dev_inf = str(output("termux-info --no-set-clipboard"))
-dev_inf = dev_inf.split("Device manufacturer:\n")[1]
-dev_inf = dev_inf.split("\nSupported ABIs:")[0]
-dev_inf = "-".join(dev_inf.split("\nDevice model:\n"))
+try:
+    dev_inf = str(output("termux-info --no-set-clipboard"))
+    dev_inf = dev_inf.split("Device manufacturer:\n")[1]
+    dev_inf = dev_inf.split("\nSupported ABIs:")[0]
+    dev_inf = "-".join(dev_inf.split("\nDevice model:\n"))
+except Exception:
+    dev_inf = "unknown-device"
 
-pwd = "/data/data/com.termux/files/home"
+pwd = output("pwd").strip() or "/data/data/com.termux/files/home"
 
 while True:
     img_str = ""
     time.sleep(1)
     with open("last_connection_time") as file:
         last_received_time = file.read()
-    deviceinfo = json.loads(output("termux-telephony-deviceinfo"))
+    try:
+        deviceinfo = json.loads(output("termux-telephony-deviceinfo"))
+    except Exception:
+        deviceinfo = {}
     if deviceinfo.get("data_enabled") != "true":
         continue
 
@@ -75,7 +81,7 @@ while True:
             pwd = out.pop(-1)
             out = "\n".join(out)
     elif spl_c[0] == "termurat":
-        if spl_c[1] == "exit":
+        if len(spl_c) > 1 and spl_c[1] == "exit":
             edit_gist(data["to_host_gist_id"], "to_host.json", {
                 "time": time.strftime("%d-%m-%Y_%H:%M:%S"),
                 "pwd": pwd,
@@ -86,13 +92,16 @@ while True:
             time.sleep(5)
             parent_pid = os.getppid()
             os.kill(parent_pid, signal.SIGHUP)
-        
-        elif spl_c[1]  == "ipinfo":
-            out = requests.get("https://ipinfo.io/").text
-        elif spl_c[1] == "clear":
+
+        elif len(spl_c) > 1 and spl_c[1]  == "ipinfo":
+            try:
+                out = requests.get("https://ipinfo.io/", timeout=10).text
+            except Exception:
+                out = "Failed to fetch IP info"
+        elif len(spl_c) > 1 and spl_c[1] == "clear":
             run("clear", shell=True)
             out = "Done"
-        elif spl_c[1] == "print":
+        elif len(spl_c) > 1 and spl_c[1] == "print":
             printing = " ".join(spl_c[2:])
             print(colorize(printing))
             out = "Done"

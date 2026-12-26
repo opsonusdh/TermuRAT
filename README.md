@@ -38,6 +38,16 @@
 - GitHub account & token with Gist access
 - Terminal to send the command to target device.
 
+## 🛠️ Recent Fixes (2026-12-26)
+
+- **SyntaxError in host.py**: Fixed unclosed `print()` in help text and f-string nested quotes
+- **`pwd` placeholder**: Replaced hardcoded path with dynamic `output("pwd")` output so `cd` works on first command
+- **`spl_c[1]` IndexError**: Added `len(spl_c) > 1` guards before accessing subcommand arguments
+- **`termux-info` / `termux-telephony-deviceinfo` crashes**: Wrapped in try/except with fallbacks
+- **`KeyError` in host.py**: Changed `received["deviceinfo"]` / `received["pwd"]` to `.get()` with defaults
+- **Removed debug `print(changed)`** from host.py loop
+- **`eval()` → `json.load()`**: Replaced insecure `eval()` in both `requirements_for_*.py` files
+
 ## ⚠️ Disclaimer
 
 This tool is for **educational and ethical research purposes only**. Unauthorized access to devices or systems is illegal and unethical. You are responsible for how you use TermuRAT.

